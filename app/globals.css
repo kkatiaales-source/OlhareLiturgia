@@ -1,0 +1,135 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lato:wght@300;400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --roxo-escuro: #2e1065;
+  --roxo:        #5b21b6;
+  --roxo-claro:  #7c3aed;
+  --dourado:     #d4a017;
+  --dourado-claro: #f6c90e;
+  --creme:       #fffbeb;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Lato', sans-serif;
+  background-color: #faf9f6;
+  color: #2d2d2d;
+}
+
+h1, h2, h3, .font-display {
+  font-family: 'Playfair Display', serif;
+}
+
+/* Scrollbar elegante */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f0ebe8; }
+::-webkit-scrollbar-thumb { background: #9b6eff; border-radius: 3px; }
+
+/* Shimmer animado para o título */
+.text-shimmer {
+  background: linear-gradient(90deg, #d4a017 0%, #f6c90e 30%, #d4a017 60%, #b07d0a 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 3s linear infinite;
+}
+
+/* Linha decorativa dourada */
+.gold-divider {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #d4a017, #f6c90e, #d4a017, transparent);
+  border: none;
+  margin: 1rem 0;
+}
+
+/* Card com borda dourada sutil */
+.card-elegante {
+  background: white;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(92, 33, 182, 0.08);
+  transition: box-shadow 0.3s ease;
+}
+.card-elegante:hover {
+  box-shadow: 0 8px 32px rgba(92, 33, 182, 0.15);
+}
+
+/* Botão dourado */
+.btn-dourado {
+  background: linear-gradient(135deg, #d4a017, #f6c90e, #d4a017);
+  background-size: 200% auto;
+  color: #2e1065;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: background-position 0.4s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-dourado:hover {
+  background-position: right center;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(212, 160, 23, 0.45);
+}
+
+/* Botão roxo */
+.btn-roxo {
+  background: linear-gradient(135deg, #4c1d95, #7c3aed, #5b21b6);
+  background-size: 200% auto;
+  color: white;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: background-position 0.4s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-roxo:hover {
+  background-position: right center;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.45);
+}
+
+/* Input elegante */
+.input-elegante {
+  border: 1.5px solid #e2d9f3;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  width: 100%;
+  background: white;
+}
+.input-elegante:focus {
+  outline: none;
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+}
+
+/* Checkbox customizado */
+input[type="checkbox"] {
+  accent-color: #7c3aed;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+/* Radio customizado */
+input[type="radio"] {
+  accent-color: #d4a017;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+/* Fundo ornamental */
+.bg-ornamental {
+  background-color: #1a0a3d;
+  background-image:
+    radial-gradient(ellipse at 20% 20%, rgba(124, 58, 237, 0.3) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(212, 160, 23, 0.2) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(92, 33, 182, 0.2) 0%, transparent 70%);
+}
