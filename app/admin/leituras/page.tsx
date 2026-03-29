@@ -4,11 +4,10 @@ import { useState, useEffect } from 'react'
 import { getLeituras, addLeitura, updateLeitura, deleteLeitura, type Leitura } from '@/lib/store'
 import { Plus, Pencil, Trash2, BookOpen, Save, X, ExternalLink } from 'lucide-react'
 
-const TIPOS = ['1ª Leitura', 'Salmo Responsorial', '2ª Leitura', 'Evangelho']
+const TIPOS = ['1ª Leitura', 'Salmo Responsorial', 'Evangelho']
 const TIPO_CORES: Record<string, string> = {
-  '1ª Leitura':        'bg-blue-50 text-blue-700 border-blue-200',
+  '1ª Leitura':         'bg-blue-50 text-blue-700 border-blue-200',
   'Salmo Responsorial': 'bg-green-50 text-green-700 border-green-200',
-  '2ª Leitura':        'bg-orange-50 text-orange-700 border-orange-200',
   'Evangelho':          'bg-roxo-50 text-roxo-700 border-roxo-200',
 }
 
@@ -16,17 +15,20 @@ const empty = { name: '', type: '1ª Leitura', significado: '', audioUrl: '', vi
 
 export default function AdminLeituras() {
   const [leituras, setLeituras] = useState<Leitura[]>([])
-  const [form, setForm]         = useState(empty)
-  const [editId, setEditId]     = useState<string | null>(null)
+  const [form,     setForm]     = useState(empty)
+  const [editId,   setEditId]   = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
-  const [loading, setLoading]   = useState(false)
-  const [filtro, setFiltro]     = useState('Todos')
+  const [loading,  setLoading]  = useState(false)
+  const [filtro,   setFiltro]   = useState('Todos')
 
-  function recarregar() { setLeituras(getLeituras()) }
+  async function recarregar() {
+    const lista = await getLeituras()
+    setLeituras(lista)
+  }
 
   useEffect(() => { recarregar() }, [])
 
-  function salvar() {
+  async function salvar() {
     if (!form.name.trim()) return alert('Informe o nome da leitura.')
     setLoading(true)
     try {
@@ -38,12 +40,9 @@ export default function AdminLeituras() {
         videoUrl:    form.videoUrl.trim(),
         price:       Number(form.price) || 0,
       }
-      if (editId) {
-        updateLeitura(editId, data)
-      } else {
-        addLeitura(data)
-      }
-      recarregar()
+      if (editId) await updateLeitura(editId, data)
+      else await addLeitura(data)
+      await recarregar()
       cancelar()
     } catch (e) {
       console.error(e)
@@ -52,10 +51,10 @@ export default function AdminLeituras() {
     setLoading(false)
   }
 
-  function excluir(id: string) {
+  async function excluir(id: string) {
     if (!confirm('Excluir esta leitura?')) return
-    deleteLeitura(id)
-    recarregar()
+    await deleteLeitura(id)
+    await recarregar()
   }
 
   function editar(l: Leitura) {
@@ -77,7 +76,7 @@ export default function AdminLeituras() {
     <div className="animate-fade-in">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="font-display text-3xl text-roxo-800">Leituras da Missa</h2>
+          <h2 className="font-display text-3xl text-roxo-800">Leituras da Cerimônia</h2>
           <p className="text-gray-500 font-body text-sm mt-1">{leituras.length} leitura(s) cadastrada(s)</p>
         </div>
         {!showForm && (
@@ -88,7 +87,6 @@ export default function AdminLeituras() {
         )}
       </div>
 
-      {/* Formulário */}
       {showForm && (
         <div className="card-elegante p-6 mb-8 bg-white animate-slide-up">
           <h3 className="font-display text-xl text-roxo-800 mb-4">
@@ -124,13 +122,9 @@ export default function AdminLeituras() {
             </div>
             <div className="md:col-span-2">
               <label className="block text-sm font-body text-gray-600 mb-1">Significado / Explicação para a Noiva</label>
-              <textarea
-                className="input-elegante resize-none"
-                rows={5}
+              <textarea className="input-elegante resize-none" rows={5}
                 placeholder="Explique o contexto e o porquê desta leitura ser especial para um casamento..."
-                value={form.significado}
-                onChange={e => setForm({ ...form, significado: e.target.value })}
-              />
+                value={form.significado} onChange={e => setForm({ ...form, significado: e.target.value })} />
             </div>
           </div>
           <div className="flex gap-3 mt-5">
@@ -146,21 +140,17 @@ export default function AdminLeituras() {
         </div>
       )}
 
-      {/* Filtros */}
       <div className="flex flex-wrap gap-2 mb-6">
         {['Todos', ...TIPOS].map(t => (
           <button key={t} onClick={() => setFiltro(t)}
             className={`px-4 py-1.5 rounded-full text-sm font-body border transition ${
-              filtro === t
-                ? 'bg-roxo-700 text-white border-roxo-700'
-                : 'bg-white text-gray-600 border-gray-200 hover:border-roxo-300'
+              filtro === t ? 'bg-roxo-700 text-white border-roxo-700' : 'bg-white text-gray-600 border-gray-200 hover:border-roxo-300'
             }`}>
             {t}
           </button>
         ))}
       </div>
 
-      {/* Lista */}
       {filtradas.length === 0 ? (
         <div className="card-elegante p-12 text-center bg-white">
           <BookOpen className="w-12 h-12 text-roxo-200 mx-auto mb-4" />
@@ -178,9 +168,7 @@ export default function AdminLeituras() {
                     </span>
                     <h3 className="font-display text-lg text-roxo-800">{l.name}</h3>
                   </div>
-                  {l.significado && (
-                    <p className="text-gray-500 text-sm font-body line-clamp-2 mb-2">{l.significado}</p>
-                  )}
+                  {l.significado && <p className="text-gray-500 text-sm font-body line-clamp-2 mb-2">{l.significado}</p>}
                   <div className="flex gap-3 text-xs font-body">
                     {l.audioUrl && (
                       <a href={l.audioUrl} target="_blank" rel="noreferrer"

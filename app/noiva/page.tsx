@@ -1,7 +1,7 @@
 ﻿'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { getCanticos, getLeituras, getBuques, getDecoracaoFotos, type Cantico, type Leitura } from '@/lib/store'
+import { getCanticos, getLeituras, type Cantico, type Leitura } from '@/lib/store'
 import {
   Heart, Music, BookOpen, Play, Video, Send,
   ChevronDown, ChevronUp, Sparkles, ArrowLeft, FileText, Flower, Camera
@@ -60,7 +60,6 @@ const COMBINACOES = [
   },
 ]
 
-// Decoração — bancos
 const IGREJAS = [
   { id: 'catedral',    label: 'Catedral',           bancos: 34 },
   { id: 'palotti',     label: 'Palotti',             bancos: 38 },
@@ -69,14 +68,14 @@ const IGREJAS = [
 ]
 
 const ESTILOS_BANCO = [
-  { id: 'voal',      label: 'Voal no banco',                desc: 'Elegante e delicado'              },
-  { id: 'cetim',     label: 'Laços de cetim + acessórios',  desc: 'Clássico e sofisticado'           },
+  { id: 'voal',  label: 'Voal no banco',               desc: 'Elegante e delicado'    },
+  { id: 'cetim', label: 'Laços de cetim + acessórios', desc: 'Clássico e sofisticado' },
 ]
 
 const OPCOES_MOSQUITINHO = [
-  { id: 'delicado',   label: 'Delicado',   desc: 'Toque sutil de mosquitinho',       valorPorBanco: 40.83 },
-  { id: 'harmonioso', label: 'Harmonioso', desc: 'Equilíbrio perfeito de flores',    valorPorBanco: 59.58 },
-  { id: 'elegante',   label: 'Elegante',   desc: 'Cheio e exuberante',               valorPorBanco: 77.91 },
+  { id: 'delicado',   label: 'Delicado',   desc: 'Toque sutil de mosquitinho',    valorPorBanco: 40.83 },
+  { id: 'harmonioso', label: 'Harmonioso', desc: 'Equilíbrio perfeito de flores', valorPorBanco: 59.58 },
+  { id: 'elegante',   label: 'Elegante',   desc: 'Cheio e exuberante',            valorPorBanco: 77.91 },
 ]
 
 const ESPACAMENTO_BANCOS = [
@@ -85,98 +84,80 @@ const ESPACAMENTO_BANCOS = [
 ]
 
 const ADICIONAIS_DECORACAO = [
-  { id: 'tapete',           label: 'Tapete',                    valor: 60   },
-  { id: 'coluna1',          label: '1 Coluna de ferro',         valor: 35   },
-  { id: 'coluna2',          label: '2 Colunas de ferro',        valor: 70   },
-  { id: 'cachepoBotanico',  label: 'Cachepô de vidro (aluguel)',valor: 35   },
-  { id: 'arranjoAsterGrande', label: 'Arranjo grande de Aster', valor: 102  },
-  { id: 'arranjoAsterPequeno','label': 'Arranjo pequeno de Aster', valor: 80 },
-  { id: 'arranjoMosquitinho', label: 'Arranjo cheio de Mosquitinho', valor: 140 },
+  { id: 'tapete',             label: 'Tapete',                         valor: 60  },
+  { id: 'coluna1',            label: '1 Coluna de ferro',              valor: 35  },
+  { id: 'coluna2',            label: '2 Colunas de ferro',             valor: 70  },
+  { id: 'cachepoBotanico',    label: 'Cachepô de vidro (aluguel)',     valor: 35  },
+  { id: 'arranjoAsterGrande', label: 'Arranjo grande de Aster',       valor: 102 },
+  { id: 'arranjoAsterPequeno',label: 'Arranjo pequeno de Aster',      valor: 80  },
+  { id: 'arranjoMosquitinho', label: 'Arranjo cheio de Mosquitinho',  valor: 140 },
 ]
 
 // ─── Componente ────────────────────────────────────────────────────────────────
 
 export default function NoivaPage() {
-  // dados
-  const [canticos,   setCanticos]  = useState<Cantico[]>([])
-  const [leituras,   setLeituras]  = useState<Leitura[]>([])
+  const [canticos, setCanticos] = useState<Cantico[]>([])
+  const [leituras, setLeituras] = useState<Leitura[]>([])
 
-  // formulário dados noiva
-  const [nomeNoiva,      setNomeNoiva]      = useState('')
-  const [nomeNoivo,      setNomeNoivo]      = useState('')
-  const [telefone,       setTelefone]       = useState('')
-  const [dataCasamento,  setDataCasamento]  = useState('')
-  const [igreja,         setIgreja]         = useState('')
+  const [nomeNoiva,     setNomeNoiva]     = useState('')
+  const [nomeNoivo,     setNomeNoivo]     = useState('')
+  const [telefone,      setTelefone]      = useState('')
+  const [dataCasamento, setDataCasamento] = useState('')
+  const [igreja,        setIgreja]        = useState('')
 
-  // música
-  const [pacoteSelecionado,   setPacoteSelecionado]   = useState<string | null>(null)
-  const [tradicional,          setTradicional]          = useState(false)
-  const [entradasEspeciais,    setEntradasEspeciais]    = useState<Set<string>>(new Set())
-  const [selectedCanticos,     setSelectedCanticos]     = useState<Set<string>>(new Set())
-  const [selectedLeituras,     setSelectedLeituras]     = useState<Record<string, string>>({})
-  const [combinacaoEscolhida,  setCombinacaoEscolhida]  = useState<string | null>(null)
-  const [salmoLetraAberto,     setSalmoLetraAberto]     = useState<string | null>(null)
+  const [pacoteSelecionado,  setPacoteSelecionado]  = useState<string | null>(null)
+  const [tradicional,        setTradicional]        = useState(false)
+  const [entradasEspeciais,  setEntradasEspeciais]  = useState<Set<string>>(new Set())
+  const [selectedCanticos,   setSelectedCanticos]   = useState<Set<string>>(new Set())
+  const [selectedLeituras,   setSelectedLeituras]   = useState<Record<string, string>>({})
+  const [combinacaoEscolhida,setCombinacaoEscolhida]= useState<string | null>(null)
+  const [salmoLetraAberto,   setSalmoLetraAberto]   = useState<string | null>(null)
+  const [buqueSelecionado,   setBuqueSelecionado]   = useState<string | null>(null)
+  const [igrejaDec,          setIgrejaDec]          = useState<string | null>(null)
+  const [estiloBanco,        setEstiloBanco]        = useState<string | null>(null)
+  const [mosquitinho,        setMosquitinho]        = useState<string | null>(null)
+  const [espacamento,        setEspacamento]        = useState<string | null>(null)
+  const [adicionais,         setAdicionais]         = useState<Set<string>>(new Set())
+  const [secaoAberta,        setSecaoAberta]        = useState<'canticos' | 'leituras' | null>(null)
 
-  // buquê
-  const [buqueSelecionado,     setBuqueSelecionado]     = useState<string | null>(null)
-
-  // decoração
-  const [igrejaDec,       setIgrejaDec]       = useState<string | null>(null)
-  const [estiloBanco,     setEstiloBanco]     = useState<string | null>(null)
-  const [mosquitinho,     setMosquitinho]     = useState<string | null>(null)
-  const [espacamento,     setEspacamento]     = useState<string | null>(null)
-  const [adicionais,      setAdicionais]      = useState<Set<string>>(new Set())
-
-  // UI
-  const [secaoAberta, setSecaoAberta] = useState<'canticos' | 'leituras' | null>(null)
-  const [enviando,    setEnviando]    = useState(false)
-
+  // ✅ CORREÇÃO CIRÚRGICA: useEffect com async
   useEffect(() => {
-    setCanticos(getCanticos())
-    setLeituras(getLeituras())
+    async function carregar() {
+      const [listaCanticos, listaLeituras] = await Promise.all([
+        getCanticos(),
+        getLeituras(),
+      ])
+      setCanticos(listaCanticos)
+      setLeituras(listaLeituras)
+    }
+    carregar()
   }, [])
 
-  // ── Cálculos ──
-  const temEspecial   = entradasEspeciais.size > 0
-  const valorPacote   = PACOTES_MUSICA.find(p => p.id === pacoteSelecionado)?.valor ?? 0
-  const valorEspecial = temEspecial ? VALOR_ESPECIAL : 0
+  const temEspecial    = entradasEspeciais.size > 0
+  const valorPacote    = PACOTES_MUSICA.find(p => p.id === pacoteSelecionado)?.valor ?? 0
+  const valorEspecial  = temEspecial ? VALOR_ESPECIAL : 0
   const subtotalMusica = valorPacote + valorEspecial
 
-  // decoração bancos
-  const igrejaDados    = IGREJAS.find(i => i.id === igrejaDec)
-  const mosquitinhoDados = OPCOES_MOSQUITINHO.find(m => m.id === mosquitinho)
-  const espacamentoDados = ESPACAMENTO_BANCOS.find(e => e.id === espacamento)
+  const igrejaDados        = IGREJAS.find(i => i.id === igrejaDec)
+  const mosquitinhoDados   = OPCOES_MOSQUITINHO.find(m => m.id === mosquitinho)
+  const espacamentoDados   = ESPACAMENTO_BANCOS.find(e => e.id === espacamento)
   const qtdBancosDecorados = igrejaDados && espacamentoDados
-    ? Math.ceil(igrejaDados.bancos * espacamentoDados.multiplicador)
-    : 0
-  const valorBancos = mosquitinhoDados ? qtdBancosDecorados * mosquitinhoDados.valorPorBanco : 0
-  const valorAdicionais = Array.from(adicionais)
-    .reduce((sum, id) => sum + (ADICIONAIS_DECORACAO.find(a => a.id === id)?.valor ?? 0), 0)
+    ? Math.ceil(igrejaDados.bancos * espacamentoDados.multiplicador) : 0
+  const valorBancos      = mosquitinhoDados ? qtdBancosDecorados * mosquitinhoDados.valorPorBanco : 0
+  const valorAdicionais  = Array.from(adicionais).reduce((sum, id) => sum + (ADICIONAIS_DECORACAO.find(a => a.id === id)?.valor ?? 0), 0)
   const subtotalDecoracao = valorBancos + valorAdicionais
 
-  // desconto buquê
   const fechouMusica     = !!pacoteSelecionado
   const fechouDecoracao  = !!igrejaDec && !!mosquitinho
   const temDesconto      = fechouMusica || fechouDecoracao
-  const fechouMusicaEBuque = fechouMusica && !!buqueSelecionado
-  const ganhaRoteiro     = fechouMusicaEBuque
+  const ganhaRoteiro     = fechouMusica && !!buqueSelecionado
 
-  // ── Handlers ──
-  function toggleEntrada(id: string) {
-    setEntradasEspeciais(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n })
-  }
-  function toggleCantico(id: string) {
-    setSelectedCanticos(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n })
-  }
-  function toggleAdicional(id: string) {
-    setAdicionais(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n })
-  }
-  function selecionarLeitura(tipo: string, id: string) {
-    setSelectedLeituras(prev => ({ ...prev, [tipo]: id }))
-  }
+  function toggleEntrada(id: string)  { setEntradasEspeciais(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n }) }
+  function toggleCantico(id: string)  { setSelectedCanticos(prev  => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n }) }
+  function toggleAdicional(id: string){ setAdicionais(prev         => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n }) }
+  function selecionarLeitura(tipo: string, id: string) { setSelectedLeituras(prev => ({ ...prev, [tipo]: id })) }
   const leiturasPorTipo = useCallback((tipo: string) => leituras.filter(l => l.type === tipo), [leituras])
 
-  // ── Envio ──
   function enviar(tipo: 'musica' | 'buque' | 'decoracao' | 'tudo') {
     if (!nomeNoiva.trim()) return alert('Por favor, informe seu nome.')
     if (!dataCasamento)    return alert('Por favor, informe a data do casamento.')
@@ -217,16 +198,18 @@ export default function NoivaPage() {
     if (tipo === 'buque')     mensagem += textoBuque
     if (tipo === 'decoracao') mensagem += textoDecoracao
     if (tipo === 'tudo')      mensagem += textoMusica + textoBuque + textoDecoracao
-
     mensagem += `\nGostaria de conversar sobre os detalhes! 🤍`
     window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensagem)}`, '_blank')
   }
 
-  // ── Render ──
+  const waBotao = (
+    <svg className="w-6 h-6 fill-white" viewBox="0 0 24 24">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+  )
+
   return (
     <div className="min-h-screen" style={{ background: 'linear-gradient(180deg, #1a0a3d 0%, #2e1065 200px, #faf9f6 400px)' }}>
-
-      {/* Header */}
       <header className="text-center pt-10 pb-8 px-4">
         <Link href="/" className="inline-flex items-center gap-1 text-white/50 text-xs font-body mb-6 hover:text-white/80 transition">
           <ArrowLeft className="w-3 h-3" /> Voltar
@@ -248,7 +231,7 @@ export default function NoivaPage() {
 
       <div className="max-w-2xl mx-auto px-4 pb-32 space-y-6">
 
-        {/* ── 1. DADOS DA NOIVA ── */}
+        {/* 1. DADOS */}
         <div className="card-elegante bg-white p-6">
           <h2 className="font-display text-xl text-roxo-800 mb-4 flex items-center gap-2">
             <Send className="w-5 h-5 text-dourado-500" /> Seus dados
@@ -277,23 +260,15 @@ export default function NoivaPage() {
           </div>
         </div>
 
-        {/* ── 2. ENTRADA ── */}
+        {/* 2. ENTRADA */}
         <div className="card-elegante bg-white p-6">
           <h2 className="font-display text-xl text-roxo-800 mb-2">🚶 Como será sua entrada?</h2>
-
-          {/* Tradicional */}
-          <div
-            onClick={() => setTradicional(!tradicional)}
+          <div onClick={() => setTradicional(!tradicional)}
             style={tradicional ? { borderColor: '#7c3aed', background: '#f5f3ff' } : { borderColor: '#e5e7eb', background: '#fff' }}
             className="border-2 rounded-2xl p-4 cursor-pointer transition mb-3"
           >
             <div className="flex items-center gap-3 mb-1">
-              <div style={{
-                width: 20, height: 20, borderRadius: '50%', flexShrink: 0,
-                border: tradicional ? '2px solid #7c3aed' : '2px solid #9ca3af',
-                background: tradicional ? '#7c3aed' : '#fff',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}>
+              <div style={{ width: 20, height: 20, borderRadius: '50%', flexShrink: 0, border: tradicional ? '2px solid #7c3aed' : '2px solid #9ca3af', background: tradicional ? '#7c3aed' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {tradicional && <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#fff' }} />}
               </div>
               <p className="font-display text-base text-roxo-800">Entrada Tradicional</p>
@@ -301,16 +276,12 @@ export default function NoivaPage() {
             {tradicional && (
               <div className="mt-2 ml-8 flex flex-wrap gap-2">
                 {MOMENTOS_TRADICIONAL.map((m, i) => (
-                  <span key={i} className="text-xs font-body px-3 py-1 rounded-full bg-roxo-100 text-roxo-700 font-medium">
-                    {i + 1}. {m}
-                  </span>
+                  <span key={i} className="text-xs font-body px-3 py-1 rounded-full bg-roxo-100 text-roxo-700 font-medium">{i + 1}. {m}</span>
                 ))}
                 <p className="w-full text-xs font-body text-gray-400 mt-1">Total: ~10 cânticos</p>
               </div>
             )}
           </div>
-
-          {/* Entradas especiais */}
           <p className="text-sm font-body text-gray-500 mb-2">✨ Deseja acrescentar entradas especiais?</p>
           <div className="space-y-2">
             {ENTRADAS_ESPECIAIS.map(e => (
@@ -321,15 +292,13 @@ export default function NoivaPage() {
             ))}
           </div>
           {temEspecial && (
-            <div className="mt-3 p-3 rounded-xl" style={{ background: '#fffbea', borderColor: '#b8860b33', border: '1px solid' }}>
-              <p className="text-xs font-body" style={{ color: '#b8860b' }}>
-                🌸 Após enviar, a Katia entrará em contato para alinhar todos os detalhes das entradas especiais.
-              </p>
+            <div className="mt-3 p-3 rounded-xl" style={{ background: '#fffbea', border: '1px solid #b8860b33' }}>
+              <p className="text-xs font-body" style={{ color: '#b8860b' }}>🌸 Após enviar, a Katia entrará em contato para alinhar todos os detalhes.</p>
             </div>
           )}
         </div>
 
-        {/* ── 3. PACOTES MÚSICA ── */}
+        {/* 3. PACOTES MÚSICA */}
         <div>
           <h2 className="font-display text-xl text-roxo-800 mb-3 flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-dourado-500" /> Pacotes de Canto Cerimonial Religioso
@@ -343,12 +312,7 @@ export default function NoivaPage() {
                   className="w-full text-left p-4 rounded-2xl border-2 transition-all shadow-sm"
                 >
                   <div className="flex items-center gap-3">
-                    <div style={{
-                      width: 22, height: 22, borderRadius: '50%', flexShrink: 0,
-                      border: sel ? '2px solid #b8860b' : '2px solid #9ca3af',
-                      background: sel ? '#b8860b' : '#fff',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    }}>
+                    <div style={{ width: 22, height: 22, borderRadius: '50%', flexShrink: 0, border: sel ? '2px solid #b8860b' : '2px solid #9ca3af', background: sel ? '#b8860b' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       {sel && <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#fff' }} />}
                     </div>
                     <div className="flex-1">
@@ -361,29 +325,21 @@ export default function NoivaPage() {
               )
             })}
           </div>
-
-          {/* Subtotal música */}
           {pacoteSelecionado && (
             <div className="mt-3 p-4 rounded-2xl border" style={{ background: '#f5f3ff', borderColor: '#7c3aed33' }}>
-              <p className="font-body text-sm text-roxo-800">
-                🎵 Subtotal Música: <span className="font-bold text-base">R$ {subtotalMusica.toLocaleString('pt-BR')}</span>
-              </p>
+              <p className="font-body text-sm text-roxo-800">🎵 Subtotal Música: <span className="font-bold text-base">R$ {subtotalMusica.toLocaleString('pt-BR')}</span></p>
             </div>
           )}
         </div>
 
-        {/* ── 4. CÂNTICOS ── */}
+        {/* 4. CÂNTICOS */}
         <div className="card-elegante bg-white overflow-hidden">
-          <button type="button"
-            onClick={() => setSecaoAberta(secaoAberta === 'canticos' ? null : 'canticos')}
-            className="w-full flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition"
-          >
+          <button type="button" onClick={() => setSecaoAberta(secaoAberta === 'canticos' ? null : 'canticos')}
+            className="w-full flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition">
             <div className="flex items-center gap-3">
               <Music className="w-5 h-5 text-roxo-500" />
               <h2 className="font-display text-xl text-roxo-800">Cânticos</h2>
-              {selectedCanticos.size > 0 && (
-                <span className="bg-roxo-100 text-roxo-700 text-xs font-body px-2 py-0.5 rounded-full font-bold">{selectedCanticos.size} selecionados</span>
-              )}
+              {selectedCanticos.size > 0 && <span className="bg-roxo-100 text-roxo-700 text-xs font-body px-2 py-0.5 rounded-full font-bold">{selectedCanticos.size} selecionados</span>}
             </div>
             {secaoAberta === 'canticos' ? <ChevronUp className="w-5 h-5 text-gray-400" /> : <ChevronDown className="w-5 h-5 text-gray-400" />}
           </button>
@@ -402,12 +358,7 @@ export default function NoivaPage() {
                             style={marcado ? { borderColor: '#7c3aed', background: '#f5f3ff' } : { borderColor: '#e5e7eb', background: '#fff' }}
                             className="flex items-center gap-3 p-3 rounded-xl border-2 transition cursor-pointer select-none"
                           >
-                            <div style={{
-                              width: 20, height: 20, borderRadius: 4, flexShrink: 0,
-                              border: marcado ? '2px solid #7c3aed' : '2px solid #9ca3af',
-                              background: marcado ? '#7c3aed' : '#fff',
-                              display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            }}>
+                            <div style={{ width: 20, height: 20, borderRadius: 4, flexShrink: 0, border: marcado ? '2px solid #7c3aed' : '2px solid #9ca3af', background: marcado ? '#7c3aed' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                               {marcado && <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
                             </div>
                             <span className="flex-1 font-body text-sm text-gray-800 font-medium">{c.name}</span>
@@ -437,8 +388,7 @@ export default function NoivaPage() {
                               <p className="text-xs font-body font-bold text-green-700 mb-2 uppercase tracking-wide">🎶 Letra do Salmo</p>
                               {(c as any).letra
                                 ? <p className="text-sm font-body text-gray-700 leading-relaxed whitespace-pre-line">{(c as any).letra}</p>
-                                : <p className="text-sm font-body text-gray-400 italic">Letra será adicionada em breve. 🌸</p>
-                              }
+                                : <p className="text-sm font-body text-gray-400 italic">Letra será adicionada em breve. 🌸</p>}
                             </div>
                           )}
                         </div>
@@ -450,12 +400,10 @@ export default function NoivaPage() {
           )}
         </div>
 
-        {/* ── 5. LEITURAS ── */}
+        {/* 5. LEITURAS */}
         <div className="card-elegante bg-white overflow-hidden">
-          <button type="button"
-            onClick={() => setSecaoAberta(secaoAberta === 'leituras' ? null : 'leituras')}
-            className="w-full flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition"
-          >
+          <button type="button" onClick={() => setSecaoAberta(secaoAberta === 'leituras' ? null : 'leituras')}
+            className="w-full flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition">
             <div className="flex items-center gap-3">
               <BookOpen className="w-5 h-5 text-dourado-600" />
               <h2 className="font-display text-xl text-roxo-800">Leituras da Cerimônia Religiosa</h2>
@@ -471,8 +419,7 @@ export default function NoivaPage() {
                 {COMBINACOES.map(c => {
                   const sel = combinacaoEscolhida === c.id
                   return (
-                    <button key={c.id} type="button"
-                      onClick={() => setCombinacaoEscolhida(sel ? null : c.id)}
+                    <button key={c.id} type="button" onClick={() => setCombinacaoEscolhida(sel ? null : c.id)}
                       style={sel ? { borderColor: '#b8860b', background: '#fffbea' } : { borderColor: '#e5e7eb', background: '#fff' }}
                       className="w-full text-left p-4 rounded-xl border-2 transition-all"
                     >
@@ -484,8 +431,6 @@ export default function NoivaPage() {
                   )
                 })}
               </div>
-
-              {/* Seleção individual pelo admin */}
               {TIPOS_LEITURA.some(t => leiturasPorTipo(t).length > 0) && (
                 <>
                   <p className="text-gray-400 text-xs font-body text-center mb-3">— ou escolha individualmente —</p>
@@ -522,82 +467,66 @@ export default function NoivaPage() {
           )}
         </div>
 
-        {/* ── BOTÃO ENVIAR MÚSICA ── */}
+        {/* BOTÃO MÚSICA */}
         <div className="space-y-3">
-          <p className="text-center text-base font-body text-gray-500 font-medium">
-            🎵 Pronta com as escolhas de música? Envie para a Katia!
-          </p>
+          <p className="text-center text-base font-body text-gray-500 font-medium">🎵 Pronta com as escolhas de música? Envie para a Katia!</p>
           <button type="button" onClick={() => enviar('musica')}
             className="w-full py-5 rounded-2xl text-white font-display text-xl flex items-center justify-center gap-3 shadow-xl transition active:scale-95"
-            style={{ background: 'linear-gradient(135deg, #25d366, #128c7e)' }}
-          >
-            <svg className="w-6 h-6 fill-white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-            Enviar Orçamento de Música
+            style={{ background: 'linear-gradient(135deg, #25d366, #128c7e)' }}>
+            {waBotao} Enviar Orçamento de Música
           </button>
         </div>
 
-        {/* ── DIVISOR ── */}
+        {/* DIVISOR BUQUÊ */}
         <div className="flex items-center gap-3 py-2">
           <div className="flex-1 h-px bg-dourado-200" />
           <span className="text-dourado-500 text-sm font-body">💐 Buquê</span>
           <div className="flex-1 h-px bg-dourado-200" />
         </div>
 
-        {/* ── 6. BUQUÊ ── */}
+        {/* 6. BUQUÊ */}
         <div className="card-elegante bg-white p-6">
           <h2 className="font-display text-xl text-roxo-800 mb-1 flex items-center gap-2">
             <Flower className="w-5 h-5 text-pink-400" /> Buquês
           </h2>
-          <p className="text-xs font-body text-gray-400 mb-4">
-            Fotos dos buquês disponíveis serão exibidas aqui em breve. 🌸
-          </p>
-
-          {/* Desconto e roteiro */}
+          <p className="text-xs font-body text-gray-400 mb-4">Fotos dos buquês disponíveis serão exibidas aqui em breve. 🌸</p>
           <div className="space-y-2 mb-4">
-            {(fechouMusica || fechouDecoracao) && (
+            {temDesconto && (
               <div className="p-3 rounded-xl border" style={{ background: '#f0fdf4', borderColor: '#86efac' }}>
-                <p className="text-sm font-body text-green-700 font-medium">
-                  🎉 Você tem <span className="font-bold">10% de desconto</span> no buquê por fechar {fechouMusica ? 'música' : 'decoração'} comigo!
-                </p>
+                <p className="text-sm font-body text-green-700 font-medium">🎉 Você tem <span className="font-bold">10% de desconto</span> no buquê por fechar {fechouMusica ? 'música' : 'decoração'} comigo!</p>
               </div>
             )}
             {ganhaRoteiro && (
               <div className="p-3 rounded-xl border" style={{ background: '#fdf4ff', borderColor: '#d8b4fe' }}>
-                <p className="text-sm font-body text-purple-700 font-medium">
-                  🎁 <span className="font-bold">Roteiro da cerimônia GRATUITO!</span> Por fechar música + buquê juntos.
-                </p>
+                <p className="text-sm font-body text-purple-700 font-medium">🎁 <span className="font-bold">Roteiro da cerimônia GRATUITO!</span> Por fechar música + buquê juntos.</p>
               </div>
             )}
           </div>
-
           <div className="p-4 rounded-xl border border-dourado-200 bg-dourado-50 text-center">
             <Camera className="w-8 h-8 text-dourado-400 mx-auto mb-2" />
             <p className="font-body text-sm text-gray-600">Fotos dos buquês serão adicionadas em breve pelo admin.</p>
-            <p className="font-body text-xs text-gray-400 mt-1">⚠️ Os valores são variáveis conforme a época do ano (datas comemorativas podem influenciar os preços das flores).</p>
+            <p className="font-body text-xs text-gray-400 mt-1">⚠️ Os valores são variáveis conforme a época do ano.</p>
           </div>
         </div>
 
-        {/* ── BOTÃO ENVIAR BUQUÊ ── */}
+        {/* BOTÃO BUQUÊ */}
         <button type="button" onClick={() => enviar('buque')}
           className="w-full py-5 rounded-2xl text-white font-display text-xl flex items-center justify-center gap-3 shadow-xl transition active:scale-95"
-          style={{ background: 'linear-gradient(135deg, #25d366, #128c7e)' }}
-        >
-          <svg className="w-6 h-6 fill-white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-          Enviar Interesse em Buquê
+          style={{ background: 'linear-gradient(135deg, #25d366, #128c7e)' }}>
+          {waBotao} Enviar Interesse em Buquê
         </button>
 
-        {/* ── DIVISOR ── */}
+        {/* DIVISOR DECORAÇÃO */}
         <div className="flex items-center gap-3 py-2">
           <div className="flex-1 h-px bg-dourado-200" />
           <span className="text-dourado-500 text-sm font-body">🌿 Decoração</span>
           <div className="flex-1 h-px bg-dourado-200" />
         </div>
 
-        {/* ── 7. DECORAÇÃO ── */}
+        {/* 7. DECORAÇÃO */}
         <div className="card-elegante bg-white p-6">
           <h2 className="font-display text-xl text-roxo-800 mb-4">🌿 Decoração dos Bancos</h2>
 
-          {/* Igreja */}
           <p className="text-sm font-body text-gray-600 mb-2 font-medium">1. Escolha sua igreja:</p>
           <div className="space-y-2 mb-5">
             {IGREJAS.map(ig => {
@@ -607,12 +536,7 @@ export default function NoivaPage() {
                   style={sel ? { borderColor: '#b8860b', background: '#fffbea' } : { borderColor: '#e5e7eb', background: '#fff' }}
                   className="w-full text-left p-3 rounded-xl border-2 transition-all flex items-center gap-3"
                 >
-                  <div style={{
-                    width: 18, height: 18, borderRadius: '50%', flexShrink: 0,
-                    border: sel ? '2px solid #b8860b' : '2px solid #9ca3af',
-                    background: sel ? '#b8860b' : '#fff',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  }}>
+                  <div style={{ width: 18, height: 18, borderRadius: '50%', flexShrink: 0, border: sel ? '2px solid #b8860b' : '2px solid #9ca3af', background: sel ? '#b8860b' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {sel && <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#fff' }} />}
                   </div>
                   <div>
@@ -624,7 +548,6 @@ export default function NoivaPage() {
             })}
           </div>
 
-          {/* Estilo Mosquitinho */}
           <p className="text-sm font-body text-gray-600 mb-2 font-medium">2. Escolha o estilo de decoração:</p>
           <div className="space-y-2 mb-5">
             {OPCOES_MOSQUITINHO.map(m => {
@@ -634,27 +557,19 @@ export default function NoivaPage() {
                   style={sel ? { borderColor: '#7c3aed', background: '#f5f3ff' } : { borderColor: '#e5e7eb', background: '#fff' }}
                   className="w-full text-left p-3 rounded-xl border-2 transition-all flex items-center gap-3"
                 >
-                  <div style={{
-                    width: 18, height: 18, borderRadius: '50%', flexShrink: 0,
-                    border: sel ? '2px solid #7c3aed' : '2px solid #9ca3af',
-                    background: sel ? '#7c3aed' : '#fff',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  }}>
+                  <div style={{ width: 18, height: 18, borderRadius: '50%', flexShrink: 0, border: sel ? '2px solid #7c3aed' : '2px solid #9ca3af', background: sel ? '#7c3aed' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {sel && <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#fff' }} />}
                   </div>
                   <div className="flex-1">
                     <p className="font-body text-sm text-gray-800 font-medium">{m.label}</p>
                     <p className="font-body text-xs text-gray-400">{m.desc}</p>
                   </div>
-                  <p className="font-body text-sm font-bold" style={{ color: '#7c3aed' }}>
-                    R$ {m.valorPorBanco.toFixed(2).replace('.', ',')}/banco
-                  </p>
+                  <p className="font-body text-sm font-bold" style={{ color: '#7c3aed' }}>R$ {m.valorPorBanco.toFixed(2).replace('.', ',')}/banco</p>
                 </button>
               )
             })}
           </div>
 
-          {/* Acabamento banco */}
           <p className="text-sm font-body text-gray-600 mb-2 font-medium">3. Acabamento no banco:</p>
           <div className="space-y-2 mb-5">
             {ESTILOS_BANCO.map(e => {
@@ -664,12 +579,7 @@ export default function NoivaPage() {
                   style={sel ? { borderColor: '#b8860b', background: '#fffbea' } : { borderColor: '#e5e7eb', background: '#fff' }}
                   className="w-full text-left p-3 rounded-xl border-2 transition-all flex items-center gap-3"
                 >
-                  <div style={{
-                    width: 18, height: 18, borderRadius: '50%', flexShrink: 0,
-                    border: sel ? '2px solid #b8860b' : '2px solid #9ca3af',
-                    background: sel ? '#b8860b' : '#fff',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  }}>
+                  <div style={{ width: 18, height: 18, borderRadius: '50%', flexShrink: 0, border: sel ? '2px solid #b8860b' : '2px solid #9ca3af', background: sel ? '#b8860b' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {sel && <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#fff' }} />}
                   </div>
                   <div>
@@ -681,7 +591,6 @@ export default function NoivaPage() {
             })}
           </div>
 
-          {/* Espaçamento */}
           <p className="text-sm font-body text-gray-600 mb-2 font-medium">4. Espaçamento entre bancos decorados:</p>
           <div className="grid grid-cols-2 gap-3 mb-5">
             {ESPACAMENTO_BANCOS.map(e => {
@@ -698,17 +607,14 @@ export default function NoivaPage() {
             })}
           </div>
 
-          {/* Subtotal bancos */}
           {valorBancos > 0 && (
             <div className="p-3 rounded-xl mb-5" style={{ background: '#f5f3ff', border: '1px solid #7c3aed33' }}>
               <p className="font-body text-sm text-roxo-800">
-                🌿 {qtdBancosDecorados} bancos × R$ {mosquitinhoDados?.valorPorBanco.toFixed(2).replace('.', ',')} =
-                <span className="font-bold"> R$ {valorBancos.toFixed(2).replace('.', ',')}</span>
+                🌿 {qtdBancosDecorados} bancos × R$ {mosquitinhoDados?.valorPorBanco.toFixed(2).replace('.', ',')} = <span className="font-bold">R$ {valorBancos.toFixed(2).replace('.', ',')}</span>
               </p>
             </div>
           )}
 
-          {/* Adicionais */}
           <p className="text-sm font-body text-gray-600 mb-3 font-medium">5. Adicionais:</p>
           <div className="space-y-2">
             {ADICIONAIS_DECORACAO.map(a => (
@@ -722,26 +628,21 @@ export default function NoivaPage() {
             ))}
           </div>
 
-          {/* Subtotal decoração */}
           {subtotalDecoracao > 0 && (
             <div className="mt-4 p-4 rounded-2xl border" style={{ background: '#f0fdf4', borderColor: '#86efac' }}>
-              <p className="font-body text-sm text-green-800">
-                🌿 Subtotal Decoração: <span className="font-bold text-base">R$ {subtotalDecoracao.toFixed(2).replace('.', ',')}</span>
-              </p>
+              <p className="font-body text-sm text-green-800">🌿 Subtotal Decoração: <span className="font-bold text-base">R$ {subtotalDecoracao.toFixed(2).replace('.', ',')}</span></p>
             </div>
           )}
         </div>
 
-        {/* ── BOTÃO ENVIAR DECORAÇÃO ── */}
+        {/* BOTÃO DECORAÇÃO */}
         <button type="button" onClick={() => enviar('decoracao')}
           className="w-full py-5 rounded-2xl text-white font-display text-xl flex items-center justify-center gap-3 shadow-xl transition active:scale-95"
-          style={{ background: 'linear-gradient(135deg, #25d366, #128c7e)' }}
-        >
-          <svg className="w-6 h-6 fill-white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-          Enviar Orçamento de Decoração
+          style={{ background: 'linear-gradient(135deg, #25d366, #128c7e)' }}>
+          {waBotao} Enviar Orçamento de Decoração
         </button>
 
-        {/* ── BOTÃO ENVIAR TUDO ── */}
+        {/* BOTÃO TUDO */}
         <div className="flex items-center gap-3 py-2">
           <div className="flex-1 h-px bg-gray-200" />
           <span className="text-gray-400 text-xs font-body">ou envie tudo de uma vez</span>
@@ -749,8 +650,7 @@ export default function NoivaPage() {
         </div>
         <button type="button" onClick={() => enviar('tudo')}
           className="w-full py-4 rounded-2xl font-display text-lg flex items-center justify-center gap-3 shadow transition active:scale-95 border-2"
-          style={{ borderColor: '#25d366', color: '#128c7e', background: '#f0fdf4' }}
-        >
+          style={{ borderColor: '#25d366', color: '#128c7e', background: '#f0fdf4' }}>
           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="#128c7e"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
           Enviar Tudo de Uma Vez
         </button>

@@ -13,10 +13,14 @@ export default function AdminBuques() {
   const [showForm, setShowForm] = useState(false)
   const [loading,  setLoading]  = useState(false)
 
-  function recarregar() { setBuques(getBuques()) }
+  async function recarregar() {
+    const lista = await getBuques()
+    setBuques(lista)
+  }
+
   useEffect(() => { recarregar() }, [])
 
-  function salvar() {
+  async function salvar() {
     if (!form.name.trim()) return alert('Informe o nome do buquê.')
     setLoading(true)
     try {
@@ -26,9 +30,9 @@ export default function AdminBuques() {
         fotoUrl:   form.fotoUrl.trim(),
         valor:     Number(form.valor) || 0,
       }
-      if (editId) updateBuque(editId, data)
-      else addBuque(data)
-      recarregar()
+      if (editId) await updateBuque(editId, data)
+      else await addBuque(data)
+      await recarregar()
       cancelar()
     } catch (e) {
       console.error(e)
@@ -37,10 +41,10 @@ export default function AdminBuques() {
     setLoading(false)
   }
 
-  function excluir(id: string) {
+  async function excluir(id: string) {
     if (!confirm('Excluir este buquê?')) return
-    deleteBuque(id)
-    recarregar()
+    await deleteBuque(id)
+    await recarregar()
   }
 
   function editar(b: Buque) {
@@ -71,7 +75,6 @@ export default function AdminBuques() {
         )}
       </div>
 
-      {/* Formulário */}
       {showForm && (
         <div className="card-elegante p-6 mb-8 bg-white animate-slide-up">
           <h3 className="font-display text-xl text-roxo-800 mb-4">
@@ -98,7 +101,9 @@ export default function AdminBuques() {
               )}
             </div>
             <div>
-              <label className="block text-sm font-body text-gray-600 mb-1">Valor R$ <span className="text-gray-400 text-xs">(referência — pode variar)</span></label>
+              <label className="block text-sm font-body text-gray-600 mb-1">
+                Valor R$ <span className="text-gray-400 text-xs">(referência — pode variar)</span>
+              </label>
               <input type="number" className="input-elegante" placeholder="0"
                 value={form.valor} onChange={e => setForm({ ...form, valor: Number(e.target.value) })} />
             </div>
@@ -116,7 +121,6 @@ export default function AdminBuques() {
         </div>
       )}
 
-      {/* Lista */}
       {buques.length === 0 ? (
         <div className="card-elegante p-12 text-center bg-white">
           <Flower className="w-12 h-12 text-roxo-200 mx-auto mb-4" />
@@ -128,8 +132,7 @@ export default function AdminBuques() {
           {buques.map(b => (
             <div key={b.id} className="card-elegante p-5 bg-white flex flex-col gap-3">
               {b.fotoUrl && (
-                <img src={b.fotoUrl} alt={b.name}
-                  className="w-full h-48 object-cover rounded-xl border border-gray-100" />
+                <img src={b.fotoUrl} alt={b.name} className="w-full h-48 object-cover rounded-xl border border-gray-100" />
               )}
               <div className="flex-1">
                 <h3 className="font-display text-lg text-roxo-800 mb-1">{b.name}</h3>
@@ -148,13 +151,9 @@ export default function AdminBuques() {
                     </a>
                   )}
                   <button onClick={() => editar(b)}
-                    className="p-2 rounded-lg text-roxo-500 hover:bg-roxo-50 transition" title="Editar">
-                    <Pencil className="w-4 h-4" />
-                  </button>
+                    className="p-2 rounded-lg text-roxo-500 hover:bg-roxo-50 transition"><Pencil className="w-4 h-4" /></button>
                   <button onClick={() => excluir(b.id)}
-                    className="p-2 rounded-lg text-red-400 hover:bg-red-50 transition" title="Excluir">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                    className="p-2 rounded-lg text-red-400 hover:bg-red-50 transition"><Trash2 className="w-4 h-4" /></button>
                 </div>
               </div>
             </div>

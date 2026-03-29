@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { Music, BookOpen, Package, LogOut, Menu, X } from 'lucide-react'
+import { Music, BookOpen, Package, LogOut, Menu, X, Flower, Sparkles } from 'lucide-react'
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router   = useRouter()
   const pathname = usePathname()
-  const [authed, setAuthed] = useState(false)
+  const [authed,   setAuthed]   = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
@@ -29,9 +29,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   )
 
   const tabs = [
-    { href: '/admin/canticos',  label: 'Cânticos',           icon: Music },
-    { href: '/admin/leituras',  label: 'Leituras da Missa',  icon: BookOpen },
-    { href: '/admin/pacotes',   label: 'Pacotes',            icon: Package },
+    { href: '/admin/canticos',  label: 'Cânticos',          icon: Music     },
+    { href: '/admin/leituras',  label: 'Leituras',          icon: BookOpen  },
+    { href: '/admin/buques',    label: 'Buquês',            icon: Flower    },
+    { href: '/admin/decoracao', label: 'Decoração',         icon: Sparkles  },
+    { href: '/admin/pacotes',   label: 'Pacotes',           icon: Package   },
   ]
 
   return (
@@ -40,12 +42,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <header className="bg-roxo-800 text-white shadow-lg sticky top-0 z-40">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="font-display text-xl text-dourado-300">Cerimônia Paraná</span>
+            <span className="font-display text-xl text-dourado-300">Olhare Liturgia</span>
             <span className="text-white/40 hidden md:block">|</span>
-            <span className="text-white/60 text-sm hidden md:block font-body">Painel do Músico</span>
+            <span className="text-white/60 text-sm hidden md:block font-body">Painel Admin</span>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={sair} className="flex items-center gap-1 text-white/70 hover:text-white text-sm font-body px-3 py-1 rounded-lg hover:bg-white/10 transition">
+            <button onClick={sair}
+              className="flex items-center gap-1 text-white/70 hover:text-white text-sm font-body px-3 py-1 rounded-lg hover:bg-white/10 transition">
               <LogOut className="w-4 h-4" /> <span className="hidden md:block">Sair</span>
             </button>
             <button className="md:hidden p-2" onClick={() => setMenuOpen(!menuOpen)}>
@@ -57,10 +60,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* Abas desktop */}
         <div className="hidden md:flex max-w-5xl mx-auto px-4 gap-1 pb-0">
           {tabs.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className={`flex items-center gap-2 px-5 py-2.5 text-sm font-body rounded-t-lg transition ${
+            <Link key={href} href={href}
+              className={`flex items-center gap-2 px-4 py-2.5 text-sm font-body rounded-t-lg transition ${
                 pathname === href
                   ? 'bg-white text-roxo-800 font-bold'
                   : 'text-white/70 hover:text-white hover:bg-white/10'
@@ -76,10 +77,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {menuOpen && (
           <div className="md:hidden bg-roxo-900 px-4 py-3 flex flex-col gap-2">
             {tabs.map(({ href, label, icon: Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => setMenuOpen(false)}
+              <Link key={href} href={href} onClick={() => setMenuOpen(false)}
                 className={`flex items-center gap-3 px-4 py-3 rounded-lg font-body text-sm ${
                   pathname === href ? 'bg-white text-roxo-800 font-bold' : 'text-white/80'
                 }`}

@@ -1,5 +1,26 @@
-// Armazenamento local (localStorage) — substitui o Firebase.
-// Para conectar outro banco no futuro, basta reimplementar estas funções.
+// Armazenamento Firebase Firestore
+import { initializeApp, getApps } from 'firebase/app'
+import {
+  getFirestore, collection, doc,
+  getDocs, addDoc, updateDoc, deleteDoc,
+  setDoc, getDoc, orderBy, query
+} from 'firebase/firestore'
+
+// ─── Configuração Firebase ────────────────────────────────────────────────────
+
+const firebaseConfig = {
+  apiKey:            process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain:        process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId:         process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket:     process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId:             process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+}
+
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig)
+const db  = getFirestore(app)
+
+// ─── Interfaces ───────────────────────────────────────────────────────────────
 
 export interface Cantico {
   id: string
@@ -43,127 +64,96 @@ export interface PacoteConfig {
   elaborado: number
 }
 
-function gerarId(): string {
-  return Math.random().toString(36).slice(2) + Date.now().toString(36)
-}
-
 // ─── Cânticos ────────────────────────────────────────────────────────────────
 
-export function getCanticos(): Cantico[] {
-  if (typeof window === 'undefined') return []
-  return JSON.parse(localStorage.getItem('canticos') || '[]')
+export async function getCanticos(): Promise<Cantico[]> {
+  const q = query(collection(db, 'canticos'), orderBy('name'))
+  const snap = await getDocs(q)
+  return snap.docs.map(d => ({ id: d.id, ...d.data() } as Cantico))
 }
 
-function salvarCanticos(items: Cantico[]) {
-  items.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
-  localStorage.setItem('canticos', JSON.stringify(items))
+export async function addCantico(data: Omit<Cantico, 'id'>): Promise<Cantico> {
+  const ref = await addDoc(collection(db, 'canticos'), data)
+  return { id: ref.id, ...data }
 }
 
-export function addCantico(data: Omit<Cantico, 'id'>): Cantico {
-  const items = getCanticos()
-  const item: Cantico = { ...data, id: gerarId() }
-  items.push(item)
-  salvarCanticos(items)
-  return item
+export async function updateCantico(id: string, data: Omit<Cantico, 'id'>) {
+  await updateDoc(doc(db, 'canticos', id), { ...data })
 }
 
-export function updateCantico(id: string, data: Omit<Cantico, 'id'>) {
-  salvarCanticos(getCanticos().map(c => (c.id === id ? { ...data, id } : c)))
-}
-
-export function deleteCantico(id: string) {
-  localStorage.setItem('canticos', JSON.stringify(getCanticos().filter(c => c.id !== id)))
+export async function deleteCantico(id: string) {
+  await deleteDoc(doc(db, 'canticos', id))
 }
 
 // ─── Leituras ─────────────────────────────────────────────────────────────────
 
-export function getLeituras(): Leitura[] {
-  if (typeof window === 'undefined') return []
-  return JSON.parse(localStorage.getItem('leituras') || '[]')
+export async function getLeituras(): Promise<Leitura[]> {
+  const q = query(collection(db, 'leituras'), orderBy('name'))
+  const snap = await getDocs(q)
+  return snap.docs.map(d => ({ id: d.id, ...d.data() } as Leitura))
 }
 
-function salvarLeituras(items: Leitura[]) {
-  items.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
-  localStorage.setItem('leituras', JSON.stringify(items))
+export async function addLeitura(data: Omit<Leitura, 'id'>): Promise<Leitura> {
+  const ref = await addDoc(collection(db, 'leituras'), data)
+  return { id: ref.id, ...data }
 }
 
-export function addLeitura(data: Omit<Leitura, 'id'>): Leitura {
-  const items = getLeituras()
-  const item: Leitura = { ...data, id: gerarId() }
-  items.push(item)
-  salvarLeituras(items)
-  return item
+export async function updateLeitura(id: string, data: Omit<Leitura, 'id'>) {
+  await updateDoc(doc(db, 'leituras', id), { ...data })
 }
 
-export function updateLeitura(id: string, data: Omit<Leitura, 'id'>) {
-  salvarLeituras(getLeituras().map(l => (l.id === id ? { ...data, id } : l)))
-}
-
-export function deleteLeitura(id: string) {
-  localStorage.setItem('leituras', JSON.stringify(getLeituras().filter(l => l.id !== id)))
+export async function deleteLeitura(id: string) {
+  await deleteDoc(doc(db, 'leituras', id))
 }
 
 // ─── Buquês ───────────────────────────────────────────────────────────────────
 
-export function getBuques(): Buque[] {
-  if (typeof window === 'undefined') return []
-  return JSON.parse(localStorage.getItem('buques') || '[]')
+export async function getBuques(): Promise<Buque[]> {
+  const snap = await getDocs(collection(db, 'buques'))
+  return snap.docs.map(d => ({ id: d.id, ...d.data() } as Buque))
 }
 
-function salvarBuques(items: Buque[]) {
-  localStorage.setItem('buques', JSON.stringify(items))
+export async function addBuque(data: Omit<Buque, 'id'>): Promise<Buque> {
+  const ref = await addDoc(collection(db, 'buques'), data)
+  return { id: ref.id, ...data }
 }
 
-export function addBuque(data: Omit<Buque, 'id'>): Buque {
-  const items = getBuques()
-  const item: Buque = { ...data, id: gerarId() }
-  items.push(item)
-  salvarBuques(items)
-  return item
+export async function updateBuque(id: string, data: Omit<Buque, 'id'>) {
+  await updateDoc(doc(db, 'buques', id), { ...data })
 }
 
-export function updateBuque(id: string, data: Omit<Buque, 'id'>) {
-  salvarBuques(getBuques().map(b => (b.id === id ? { ...data, id } : b)))
-}
-
-export function deleteBuque(id: string) {
-  localStorage.setItem('buques', JSON.stringify(getBuques().filter(b => b.id !== id)))
+export async function deleteBuque(id: string) {
+  await deleteDoc(doc(db, 'buques', id))
 }
 
 // ─── Itens de Decoração ───────────────────────────────────────────────────────
 
-export function getItensDecoracao(): ItemDecoracao[] {
-  if (typeof window === 'undefined') return []
-  return JSON.parse(localStorage.getItem('itensDecoracao') || '[]')
+export async function getItensDecoracao(): Promise<ItemDecoracao[]> {
+  const snap = await getDocs(collection(db, 'itensDecoracao'))
+  return snap.docs.map(d => ({ id: d.id, ...d.data() } as ItemDecoracao))
 }
 
-function salvarItensDecoracao(items: ItemDecoracao[]) {
-  localStorage.setItem('itensDecoracao', JSON.stringify(items))
+export async function addItemDecoracao(data: Omit<ItemDecoracao, 'id'>): Promise<ItemDecoracao> {
+  const ref = await addDoc(collection(db, 'itensDecoracao'), data)
+  return { id: ref.id, ...data }
 }
 
-export function addItemDecoracao(data: Omit<ItemDecoracao, 'id'>): ItemDecoracao {
-  const items = getItensDecoracao()
-  const item: ItemDecoracao = { ...data, id: gerarId() }
-  items.push(item)
-  salvarItensDecoracao(items)
-  return item
+export async function updateItemDecoracao(id: string, data: Omit<ItemDecoracao, 'id'>) {
+  await updateDoc(doc(db, 'itensDecoracao', id), { ...data })
 }
 
-export function updateItemDecoracao(id: string, data: Omit<ItemDecoracao, 'id'>) {
-  salvarItensDecoracao(getItensDecoracao().map(i => (i.id === id ? { ...data, id } : i)))
-}
-
-export function deleteItemDecoracao(id: string) {
-  localStorage.setItem('itensDecoracao', JSON.stringify(getItensDecoracao().filter(i => i.id !== id)))
+export async function deleteItemDecoracao(id: string) {
+  await deleteDoc(doc(db, 'itensDecoracao', id))
 }
 
 // ─── Pacotes ──────────────────────────────────────────────────────────────────
 
-export function getPacoteConfig(): PacoteConfig {
-  if (typeof window === 'undefined') return { basico: 850, elaborado: 1350 }
-  return JSON.parse(localStorage.getItem('pacotes') || '{"basico":850,"elaborado":1350}')
+export async function getPacoteConfig(): Promise<PacoteConfig> {
+  const snap = await getDoc(doc(db, 'config', 'pacotes'))
+  if (snap.exists()) return snap.data() as PacoteConfig
+  return { basico: 850, elaborado: 1350 }
 }
 
-export function savePacoteConfig(config: PacoteConfig) {
-  localStorage.setItem('pacotes', JSON.stringify(config))
+export async function savePacoteConfig(config: PacoteConfig) {
+  await setDoc(doc(db, 'config', 'pacotes'), config)
 }

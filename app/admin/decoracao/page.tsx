@@ -5,10 +5,10 @@ import { getItensDecoracao, addItemDecoracao, updateItemDecoracao, deleteItemDec
 import { Plus, Pencil, Trash2, Sparkles, Save, X, ExternalLink } from 'lucide-react'
 
 const CATEGORIAS: { id: ItemDecoracao['categoria']; label: string }[] = [
-  { id: 'tapete',   label: 'Tapete'        },
-  { id: 'coluna',   label: 'Coluna'        },
-  { id: 'cachepô',  label: 'Cachepô'       },
-  { id: 'outro',    label: 'Outro'         },
+  { id: 'tapete',  label: 'Tapete'  },
+  { id: 'coluna',  label: 'Coluna'  },
+  { id: 'cachepô', label: 'Cachepô' },
+  { id: 'outro',   label: 'Outro'   },
 ]
 
 const CAT_CORES: Record<string, string> = {
@@ -28,10 +28,14 @@ export default function AdminDecoracao() {
   const [loading,  setLoading]  = useState(false)
   const [filtro,   setFiltro]   = useState<string>('Todos')
 
-  function recarregar() { setItens(getItensDecoracao()) }
+  async function recarregar() {
+    const lista = await getItensDecoracao()
+    setItens(lista)
+  }
+
   useEffect(() => { recarregar() }, [])
 
-  function salvar() {
+  async function salvar() {
     if (!form.name.trim()) return alert('Informe o nome do item.')
     setLoading(true)
     try {
@@ -42,9 +46,9 @@ export default function AdminDecoracao() {
         valor:     Number(form.valor) || 0,
         categoria: form.categoria,
       }
-      if (editId) updateItemDecoracao(editId, data)
-      else addItemDecoracao(data)
-      recarregar()
+      if (editId) await updateItemDecoracao(editId, data)
+      else await addItemDecoracao(data)
+      await recarregar()
       cancelar()
     } catch (e) {
       console.error(e)
@@ -53,10 +57,10 @@ export default function AdminDecoracao() {
     setLoading(false)
   }
 
-  function excluir(id: string) {
+  async function excluir(id: string) {
     if (!confirm('Excluir este item?')) return
-    deleteItemDecoracao(id)
-    recarregar()
+    await deleteItemDecoracao(id)
+    await recarregar()
   }
 
   function editar(i: ItemDecoracao) {
@@ -147,9 +151,7 @@ export default function AdminDecoracao() {
         {['Todos', ...CATEGORIAS.map(c => c.id)].map(f => (
           <button key={f} onClick={() => setFiltro(f)}
             className={`px-4 py-1.5 rounded-full text-sm font-body border transition capitalize ${
-              filtro === f
-                ? 'bg-roxo-700 text-white border-roxo-700'
-                : 'bg-white text-gray-600 border-gray-200 hover:border-roxo-300'
+              filtro === f ? 'bg-roxo-700 text-white border-roxo-700' : 'bg-white text-gray-600 border-gray-200 hover:border-roxo-300'
             }`}>
             {f === 'Todos' ? 'Todos' : CATEGORIAS.find(c => c.id === f)?.label}
           </button>

@@ -8,16 +8,19 @@ const empty = { name: '', audioUrl: '', videoUrl: '', price: 0 }
 
 export default function AdminCanticos() {
   const [canticos, setCanticos] = useState<Cantico[]>([])
-  const [form, setForm]         = useState(empty)
-  const [editId, setEditId]     = useState<string | null>(null)
+  const [form,     setForm]     = useState(empty)
+  const [editId,   setEditId]   = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
-  const [loading, setLoading]   = useState(false)
+  const [loading,  setLoading]  = useState(false)
 
-  function recarregar() { setCanticos(getCanticos()) }
+  async function recarregar() {
+    const lista = await getCanticos()
+    setCanticos(lista)
+  }
 
   useEffect(() => { recarregar() }, [])
 
-  function salvar() {
+  async function salvar() {
     if (!form.name.trim()) return alert('Informe o nome do cântico.')
     setLoading(true)
     try {
@@ -27,12 +30,9 @@ export default function AdminCanticos() {
         videoUrl: form.videoUrl.trim(),
         price:    Number(form.price) || 0,
       }
-      if (editId) {
-        updateCantico(editId, data)
-      } else {
-        addCantico(data)
-      }
-      recarregar()
+      if (editId) await updateCantico(editId, data)
+      else await addCantico(data)
+      await recarregar()
       cancelar()
     } catch (e) {
       console.error(e)
@@ -41,10 +41,10 @@ export default function AdminCanticos() {
     setLoading(false)
   }
 
-  function excluir(id: string) {
+  async function excluir(id: string) {
     if (!confirm('Excluir este cântico?')) return
-    deleteCantico(id)
-    recarregar()
+    await deleteCantico(id)
+    await recarregar()
   }
 
   function editar(c: Cantico) {
@@ -68,10 +68,8 @@ export default function AdminCanticos() {
           <p className="text-gray-500 font-body text-sm mt-1">{canticos.length} cântico(s) cadastrado(s)</p>
         </div>
         {!showForm && (
-          <button
-            onClick={() => setShowForm(true)}
-            className="btn-roxo flex items-center gap-2 px-5 py-2.5 rounded-xl font-body text-sm"
-          >
+          <button onClick={() => setShowForm(true)}
+            className="btn-roxo flex items-center gap-2 px-5 py-2.5 rounded-xl font-body text-sm">
             <Plus className="w-4 h-4" /> Novo Cântico
           </button>
         )}
@@ -101,15 +99,17 @@ export default function AdminCanticos() {
             </div>
             <div>
               <label className="block text-sm font-body text-gray-600 mb-1">Valor R$</label>
-              <input type="number" className="input-elegante" placeholder="120" value={form.price}
+              <input type="number" className="input-elegante" placeholder="0" value={form.price}
                 onChange={e => setForm({ ...form, price: Number(e.target.value) })} />
             </div>
           </div>
           <div className="flex gap-3 mt-5">
-            <button onClick={cancelar} className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-gray-200 text-gray-600 font-body hover:bg-gray-50 transition">
+            <button onClick={cancelar}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-gray-200 text-gray-600 font-body hover:bg-gray-50 transition">
               <X className="w-4 h-4" /> Cancelar
             </button>
-            <button onClick={salvar} disabled={loading} className="btn-dourado flex items-center gap-2 px-6 py-2.5 rounded-xl font-body">
+            <button onClick={salvar} disabled={loading}
+              className="btn-dourado flex items-center gap-2 px-6 py-2.5 rounded-xl font-body">
               <Save className="w-4 h-4" /> {loading ? 'Salvando...' : 'Salvar'}
             </button>
           </div>
